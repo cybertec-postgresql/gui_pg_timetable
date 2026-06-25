@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { api } from "../api";
+import { CodeCell } from "./CodeView";
 import type { Run } from "../types";
 
-const ellipsis = { maxWidth: 460, whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" };
 const ctrl = { height: 30, padding: "2px 8px" };
 
 function StatusPill({ r }: { r: Run }) {
@@ -197,8 +197,8 @@ export function Live({ instId }: { instId: number }) {
                     <td>
                       <StatusPill r={r} />
                     </td>
-                    <td className="mono muted" style={ellipsis}>
-                      {r.command}
+                    <td style={{ maxWidth: 460 }}>
+                      <CodeCell text={r.command} maxWidth={460} />
                     </td>
                   </tr>
                 ))}
@@ -220,7 +220,7 @@ export function Live({ instId }: { instId: number }) {
                 <div key={i} className="row small" style={{ gap: 8, padding: "2px 0" }}>
                   <span className="muted">{new Date(l.ts).toLocaleTimeString()}</span>
                   <span className={"pill " + (l.log_level === "ERROR" || l.log_level === "PANIC" ? "fail" : "dim")}>{l.log_level}</span>
-                  <span className="mono muted" style={ellipsis}>{l.message}</span>
+                  <CodeCell text={l.message} maxWidth={460} titleKey="message" />
                 </div>
               ))
             ) : (

@@ -1,16 +1,17 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 
-export type Lang = "en" | "es" | "de" | "hi";
+export type Lang = "en" | "es" | "de" | "hi" | "uk";
 
 export const LANGS: { code: Lang; label: string }[] = [
   { code: "en", label: "English" },
   { code: "es", label: "Español" },
   { code: "de", label: "Deutsch" },
   { code: "hi", label: "हिन्दी" },
+  { code: "uk", label: "Українська" },
 ];
 
 // Translation dictionary. English is the source/fallback; every key exists in
-// all four languages.
+// all languages.
 const dict: Record<Lang, Record<string, string>> = {
   en: {
     dashboard: "Dashboard", chains: "Chains", runs: "Runs", live: "Live", schedule: "Schedule",
@@ -40,6 +41,7 @@ const dict: Record<Lang, Record<string, string>> = {
     disable: "Disable", enable: "Enable", signOut: "Sign out", access: "Access",
     connectionDsn: "Connection DSN", production: "Production", schemaLabel: "Schema",
     explain: "Explain", aiExplanation: "AI explanation", dismiss: "Dismiss", analyzingFailure: "Analyzing the failure…",
+    viewFull: "View full", copy: "Copy", copied: "Copied",
   },
   es: {
     dashboard: "Panel", chains: "Cadenas", runs: "Ejecuciones", live: "En vivo", schedule: "Programación",
@@ -69,6 +71,7 @@ const dict: Record<Lang, Record<string, string>> = {
     disable: "Desactivar", enable: "Activar", signOut: "Cerrar sesión", access: "Acceso",
     connectionDsn: "DSN de conexión", production: "Producción", schemaLabel: "Esquema",
     explain: "Explicar", aiExplanation: "Explicación IA", dismiss: "Descartar", analyzingFailure: "Analizando el fallo…",
+    viewFull: "Ver completo", copy: "Copiar", copied: "Copiado",
   },
   de: {
     dashboard: "Übersicht", chains: "Ketten", runs: "Läufe", live: "Live", schedule: "Zeitplan",
@@ -98,6 +101,7 @@ const dict: Record<Lang, Record<string, string>> = {
     disable: "Deaktivieren", enable: "Aktivieren", signOut: "Abmelden", access: "Zugriff",
     connectionDsn: "Verbindungs-DSN", production: "Produktion", schemaLabel: "Schema",
     explain: "Erklären", aiExplanation: "KI-Erklärung", dismiss: "Verwerfen", analyzingFailure: "Fehler wird analysiert…",
+    viewFull: "Vollständig anzeigen", copy: "Kopieren", copied: "Kopiert",
   },
   hi: {
     dashboard: "डैशबोर्ड", chains: "चेन", runs: "रन", live: "लाइव", schedule: "शेड्यूल",
@@ -127,12 +131,43 @@ const dict: Record<Lang, Record<string, string>> = {
     disable: "निष्क्रिय करें", enable: "सक्रिय करें", signOut: "साइन आउट", access: "पहुँच",
     connectionDsn: "कनेक्शन DSN", production: "प्रोडक्शन", schemaLabel: "स्कीमा",
     explain: "समझाएँ", aiExplanation: "AI व्याख्या", dismiss: "खारिज करें", analyzingFailure: "विफलता का विश्लेषण…",
+    viewFull: "पूरा देखें", copy: "कॉपी करें", copied: "कॉपी किया गया",
+  },
+  uk: {
+    dashboard: "Панель", chains: "Ланцюги", runs: "Запуски", live: "Наживо", schedule: "Розклад",
+    search: "Пошук", installations: "Інсталяції", users: "Користувачі",
+    login: "Увійти", logout: "Вийти", email: "Ел. пошта", password: "Пароль", language: "Мова",
+    liveChains: "Активні ланцюги", paused: "Призупинено", onDemand: "За запитом", runs24h: "Запуски (24 год)",
+    failures24h: "Збої (24 год)", workers: "Воркери онлайн",
+    executions24h: "Виконання · 24 год", tasksByKind: "Завдання за типом", topFailing: "Найбільш збійні ланцюги · 7 дн",
+    noFailures: "Немає збоїв за період.", noData: "Немає даних за період.",
+    ok: "OK", failed: "Збій", running: "Виконується", successRate: "Успішність (24 год)",
+    allHealthy: "Усі ланцюги справні — збоїв за період немає.", total: "Усього",
+    chain: "Ланцюг", step: "Крок", duration: "Тривалість",
+    tasks: "Завдання", lastRun: "Останній запуск", state: "Стан", worker: "Воркер", newChain: "Новий ланцюг",
+    import: "Імпорт", never: "ніколи",
+    name: "Назва", test: "Перевірити", remove: "Видалити", back: "Назад",
+    addInstallation: "Додати інсталяцію", noInstallations: "Інсталяції ще не зареєстровані.",
+    save: "Зберегти", cancel: "Скасувати", create: "Створити", del: "Видалити", edit: "Редагувати", clone: "Клонувати",
+    diagnose: "Діагностика", run: "Запустити", runNow: "Запустити зараз", pause: "Призупинити", resume: "Відновити", stop: "Зупинити",
+    exportJson: "Експорт JSON", exportSql: "Експорт SQL", close: "Закрити",
+    loading: "Завантаження…", searching: "Пошук…", noResults: "Немає результатів.", any: "будь-який", pipeline: "Конвеєр",
+    executions: "Виконання", workerLogs: "Логи воркера", guiAudit: "Аудит GUI", textLabel: "Текст",
+    range: "Період", status: "Статус", level: "Рівень", saveSearch: "Зберегти пошук", exportCsv: "Експорт CSV",
+    allInstallations: "Усі інсталяції", savedLabel: "Збережені:", command: "Команда", message: "Повідомлення",
+    time: "Час", action: "Дія", target: "Ціль", summaryLabel: "Підсумок", kind: "Тип", user: "Користувач",
+    upcomingRuns: "Найближчі запуски", notTimeScheduled: "Без розкладу за часом",
+    addUser: "Додати користувача", displayName: "Відображуване ім'я", role: "Роль", active: "активний", disabledState: "вимкнено",
+    disable: "Вимкнути", enable: "Увімкнути", signOut: "Вийти", access: "Доступ",
+    connectionDsn: "DSN підключення", production: "Продакшн", schemaLabel: "Схема",
+    explain: "Пояснити", aiExplanation: "Пояснення ШІ", dismiss: "Відхилити", analyzingFailure: "Аналіз збою…",
+    viewFull: "Переглянути повністю", copy: "Копіювати", copied: "Скопійовано",
   },
 };
 
 function initialLang(): Lang {
   const s = typeof localStorage !== "undefined" ? localStorage.getItem("pgtt-lang") : null;
-  return s === "es" || s === "de" || s === "hi" || s === "en" ? s : "en";
+  return s === "es" || s === "de" || s === "hi" || s === "uk" || s === "en" ? s : "en";
 }
 
 interface I18n {

@@ -2,11 +2,10 @@ import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import { useI18n } from "../i18n";
+import { CodeCell } from "./CodeView";
 import type { AuditRow, LogEntry, Run, SavedSearch } from "../types";
 
 type Source = "exec" | "logs" | "audit";
-
-const ellipsis = { maxWidth: 380, whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" };
 
 function csvEscape(v: string) {
   return `"${(v ?? "").replace(/"/g, '""')}"`;
@@ -242,7 +241,7 @@ export function Search({ instId }: { instId: number }) {
               </td>
               <td>{r.kind}</td>
               <td className="muted small">{r.client_name}</td>
-              <td className="mono muted" style={ellipsis}>{r.command}</td>
+              <td style={{ maxWidth: 380 }}><CodeCell text={r.command} maxWidth={380} /></td>
             </tr>
           ))}
         </ResultTable>
@@ -254,7 +253,7 @@ export function Search({ instId }: { instId: number }) {
               <td className="small">{new Date(r.ts).toLocaleString()}</td>
               <td>{r.log_level}</td>
               <td className="muted small">{r.client_name ?? ""}</td>
-              <td className="mono muted" style={ellipsis}>{r.message}</td>
+              <td style={{ maxWidth: 380 }}><CodeCell text={r.message} maxWidth={380} titleKey="message" /></td>
             </tr>
           ))}
         </ResultTable>

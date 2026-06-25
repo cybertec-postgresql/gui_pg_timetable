@@ -2,6 +2,7 @@ import { useState, Fragment, type ReactNode } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { api } from "../api";
 import { useI18n } from "../i18n";
+import { CodeCell } from "./CodeView";
 import type { Run } from "../types";
 
 function RunStatus({ r }: { r: Run }) {
@@ -9,8 +10,6 @@ function RunStatus({ r }: { r: Run }) {
   if (r.return_code === 0 || r.return_code === null) return <span className="pill ok">ok</span>;
   return <span className="pill fail">rc {r.return_code}</span>;
 }
-
-const ellipsis = { maxWidth: 300, whiteSpace: "nowrap" as const, overflow: "hidden", textOverflow: "ellipsis" };
 
 const isFailed = (r: Run) => r.finished !== null && r.return_code !== null && r.return_code !== 0;
 const runKey = (r: Run) => `${r.chain_id ?? ""}:${r.task_id ?? ""}:${r.txid}`;
@@ -235,8 +234,8 @@ export function Runs({ instId, aiEnabled }: { instId: number; aiEnabled: boolean
                         {r.duration_ms != null ? Math.round(r.duration_ms) + " ms" : r.finished === null ? "running" : "—"}
                       </td>
                       <td className="muted small">{r.client_name}</td>
-                      <td className="mono muted" style={ellipsis}>
-                        {r.command}
+                      <td style={{ maxWidth: 300 }}>
+                        <CodeCell text={r.command} maxWidth={300} />
                       </td>
                     </tr>
                     {ex && (
