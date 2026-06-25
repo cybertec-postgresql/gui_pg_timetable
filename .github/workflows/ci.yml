@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: studio
+          POSTGRES_PASSWORD: studio
+          POSTGRES_DB: studio
+        ports:
+          - "5499:5432"
+        options: >-
+          --health-cmd "pg_isready -U studio -d studio"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - name: gofmt
+        run: test -z "$(gofmt -l backend/)" || (gofmt -l backend/ && exit 1)
+      - name: vet
+        run: cd backend && go vet ./...
+      - name: unit tests
+        run: cd backend && go test ./...
+      - name: integration tests
+        env:
+          PGTT_TEST_DSN: postgres://studio:studio@localhost:5499/studio?sslmode=disable
+        run: cd backend && go test -p 1 -count=1 ./...
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cd frontend && (npm ci || npm install)
+      - run: cd frontend && npm run typecheck
+      - run: cd frontend && npm run test
+      - run: cd frontend && npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build image
+        run: docker build --build-arg VERSION="${GITHUB_SHA::8}" -t pgtt-gui:ci .

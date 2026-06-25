@@ -1,0 +1,49 @@
+# Dev harness: PostgreSQL + a pg_timetable worker + seeded sample chains.
+# Studio itself runs locally for now (`make run`) against this database, which
+# also hosts the timetable_gui control schema.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: studio
+      POSTGRES_DB: studio
+    # Host port 5499 (not 5432) to avoid colliding with a local Postgres.
+    ports:
+      - "5499:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studio -d studio"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    image: cybertecpostgresql/pg_timetable:latest
+    command: ["--clientname=worker001", "postgres://studio:studio@db:5432/studio?sslmode=disable"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  seed:
+    image: postgres:17
+    depends_on:
+      worker:
+        condition: service_started
+    volumes:
+      - ./scripts:/seed:ro
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        echo "waiting for the worker to create the timetable schema..."
+        for i in $$(seq 1 30); do
+          if psql "postgres://studio:studio@db:5432/studio?sslmode=disable" -tAc "select to_regclass('timetable.chain')" | grep -q timetable; then
+            psql "postgres://studio:studio@db:5432/studio?sslmode=disable" -v ON_ERROR_STOP=1 -f /seed/seed_demo.sql
+            echo "seed complete."
+            exit 0
+          fi
+          sleep 2
+        done
+        echo "timed out waiting for the timetable schema" >&2
+        exit 1
+    restart: "no"
