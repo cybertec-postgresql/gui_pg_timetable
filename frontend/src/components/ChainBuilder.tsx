@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api";
 import type { ChainDetail, ChainSpec, ParamSpec, TaskSpec } from "../types";
 import { DOCS, DocLink } from "../lib/docs";
+import { SqlEditor } from "./SqlEditor";
 
 const BUILTINS = ["NoOp", "Sleep", "Log", "SendMail", "Download", "CopyFromFile", "CopyToFile", "CopyFromProgram", "CopyToProgram", "Shutdown"];
 const KINDS = ["SQL", "PROGRAM", "BUILTIN"];
@@ -410,7 +411,7 @@ export function ChainBuilder({ instId, chainId, onClose }: Props) {
         </div>
         <label className="field" style={{ marginBottom: 0 }}>
           <span>on_error SQL (optional)</span>
-          <textarea className="input" style={{ minHeight: 44, fontFamily: "var(--font-mono, monospace)" }} value={f.on_error} onChange={(e) => set({ on_error: e.target.value })} />
+          <SqlEditor value={f.on_error} onChange={(v) => set({ on_error: v })} placeholder="SQL to run if the chain fails" minHeight={120} />
         </label>
       </div>
 
@@ -472,7 +473,11 @@ export function ChainBuilder({ instId, chainId, onClose }: Props) {
                 <>
                   <label className="field" style={{ marginBottom: 0 }}>
                     <span>{t.kind === "SQL" ? "SQL command" : "Program / path"}</span>
-                    <textarea className="input" style={{ minHeight: 56, ...mono, ...redIf(triedSave && cmdMissing) }} value={t.command} onChange={(e) => setTask(i, { command: e.target.value })} />
+                    {t.kind === "SQL" ? (
+                      <SqlEditor value={t.command} onChange={(v) => setTask(i, { command: v })} placeholder="SELECT …" minHeight={200} invalid={triedSave && cmdMissing} />
+                    ) : (
+                      <textarea className="input" style={{ minHeight: 56, ...mono, ...redIf(triedSave && cmdMissing) }} value={t.command} onChange={(e) => setTask(i, { command: e.target.value })} />
+                    )}
                     {triedSave && cmdMissing && fieldErr("Command is required.")}
                   </label>
                   <label className="field" style={{ marginBottom: 0 }}>
