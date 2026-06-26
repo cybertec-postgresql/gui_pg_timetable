@@ -5,6 +5,7 @@ import { useI18n } from "../i18n";
 import { buildPipeline } from "../lib/pipeline";
 import { Pipeline } from "./Pipeline";
 import { Doctor } from "./Doctor";
+import { RunHistory } from "./RunHistory";
 
 interface Props {
   instId: number;
@@ -219,6 +220,7 @@ export function ChainDetail({ instId, chainId, canOperate, canManage, isProd, on
 
       {showDoctor && <Doctor instId={instId} chainId={chainId} />}
       <Pipeline model={model} onError={chain.on_error} running={running} />
+      <RunHistory instId={instId} chainId={chainId} tasks={chain.tasks} onError={chain.on_error} />
     </div>
   );
 }

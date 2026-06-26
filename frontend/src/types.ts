@@ -238,3 +238,45 @@ export interface ChainSpec {
   on_error: string | null;
   tasks: TaskSpec[];
 }
+
+export interface RunTask {
+  task_id: number | null;
+  task_name: string | null;
+  kind: string | null;
+  return_code: number | null;
+  ignore_error: boolean | null;
+  last_run: string;
+  finished: string | null;
+  duration_ms: number | null;
+}
+
+export interface ChainRun {
+  txid: number;
+  started: string;
+  finished: string | null;
+  tasks: RunTask[];
+}
+
+export interface AlertItem {
+  id: number;
+  installation_id: number;
+  installation_name?: string;
+  chain_id: number | null;
+  chain_name: string | null;
+  task_name: string | null;
+  txid: number | null;
+  return_code: number | null;
+  occurred_at: string;
+  message: string;
+  delivered: boolean;
+  created_at: string;
+}
+
+export interface AlertChannel {
+  id: number;
+  name: string;
+  kind: string; // "webhook" | "slack"
+  target: string;
+  enabled: boolean;
+  created_at: string;
+}

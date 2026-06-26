@@ -13,10 +13,11 @@ import { Installations } from "./Installations";
 import { ChainBuilder } from "./ChainBuilder";
 import { Users } from "./Users";
 import { Schedule } from "./Schedule";
+import { Alerts } from "./Alerts";
 import { applyTheme, getTheme, type Theme } from "../lib/theme";
 import { DOCS, DocLink } from "../lib/docs";
 
-type View = "dashboard" | "chains" | "runs" | "live" | "schedule" | "search" | "installations" | "users";
+type View = "dashboard" | "chains" | "runs" | "live" | "schedule" | "search" | "alerts" | "installations" | "users";
 
 export function Shell({ user }: { user: User }) {
   const { t, lang, setLang } = useI18n();
@@ -52,6 +53,7 @@ export function Shell({ user }: { user: User }) {
 
   const mainView = () => {
     if (view === "users" && user.role === "admin") return <Users me={user} />;
+    if (view === "alerts") return <Alerts isAdmin={user.role === "admin"} />;
     if (current === null) {
       return user.role === "admin" ? (
         <Installations onChange={() => insts.refetch()} />
@@ -102,7 +104,7 @@ export function Shell({ user }: { user: User }) {
         <div className="brand">
           <span className="dot" /> pg_timetable Studio
         </div>
-        {(["dashboard", "chains", "runs", "live", "schedule", "search"] as View[]).map((v) => (
+        {(["dashboard", "chains", "runs", "live", "schedule", "search", "alerts"] as View[]).map((v) => (
           <button
             key={v}
             className={"nav-item" + (view === v && chainId === null ? " active" : "")}

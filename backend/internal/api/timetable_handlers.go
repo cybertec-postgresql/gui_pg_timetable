@@ -118,6 +118,33 @@ func handleChainDetail(store *control.Store, clients *timetable.Clients) http.Ha
 	}
 }
 
+// handleChainRuns returns recent executions of one chain, grouped by txid, with
+// each run's task breakdown — for the run-history timeline and the flow graph.
+func handleChainRuns(store *control.Store, clients *timetable.Clients) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		inst, pool, ok := resolveInst(w, r, store, clients)
+		if !ok {
+			return
+		}
+		cid, err := pathInt(r, "cid")
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, "invalid chain id")
+			return
+		}
+		q := r.URL.Query()
+		limit := 50
+		if v, err := strconv.Atoi(q.Get("limit")); err == nil && v > 0 {
+			limit = v
+		}
+		runs, err := timetable.ChainRuns(r.Context(), pool, inst.SchemaName, cid, rangeInterval(q.Get("range")), limit)
+		if err != nil {
+			writeErr(w, http.StatusBadGateway, "query failed: "+err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"runs": runs})
+	}
+}
+
 func handleNextRuns(store *control.Store, clients *timetable.Clients) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		inst, pool, ok := resolveInst(w, r, store, clients)

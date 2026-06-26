@@ -141,3 +141,119 @@ func ListRuns(ctx context.Context, pool *pgxpool.Pool, schema string, f RunFilte
 	}
 	return out, rows.Err()
 }
+
+// RunTask is one task execution within a single chain run.
+type RunTask struct {
+	TaskID      *int64     `json:"task_id"`
+	TaskName    *string    `json:"task_name"`
+	Kind        *string    `json:"kind"`
+	ReturnCode  *int       `json:"return_code"`
+	IgnoreError *bool      `json:"ignore_error"`
+	LastRun     time.Time  `json:"last_run"`
+	Finished    *time.Time `json:"finished"`
+	DurationMs  *float64   `json:"duration_ms"`
+}
+
+// ChainRun is one execution of a whole chain — the task rows that share a txid,
+// in task order.
+type ChainRun struct {
+	Txid     int64      `json:"txid"`
+	Started  time.Time  `json:"started"`
+	Finished *time.Time `json:"finished"`
+	Tasks    []RunTask  `json:"tasks"`
+}
+
+// ChainRuns returns the most recent executions of one chain (grouped by txid)
+// within the interval, each with its ordered task breakdown. Powers the
+// run-history timeline and the flow graph. Newest run first.
+func ChainRuns(ctx context.Context, pool *pgxpool.Pool, schema string, chainID int64, interval string, limit int) ([]ChainRun, error) {
+	if interval == "" {
+		interval = "7 days"
+	}
+	if limit <= 0 || limit > 500 {
+		limit = 50
+	}
+	el := tbl(schema, "execution_log")
+	q := `WITH recent AS (
+		SELECT el.txid, min(el.last_run) AS started
+		FROM ` + el + ` el
+		WHERE el.chain_id = $1 AND el.last_run >= now() - $2::interval
+		GROUP BY el.txid
+		ORDER BY started DESC
+		LIMIT $3
+	)
+	SELECT el.txid, r.started, el.task_id, t.task_name, el.kind::text, el.returncode, el.ignore_error,
+	       el.last_run, el.finished, extract(epoch FROM (el.finished - el.last_run)) * 1000
+	FROM ` + el + ` el
+	JOIN recent r ON r.txid = el.txid
+	LEFT JOIN ` + tbl(schema, "task") + ` t ON t.task_id = el.task_id
+	WHERE el.chain_id = $1
+	ORDER BY r.started DESC, t.task_order ASC NULLS LAST, el.last_run ASC`
+	rows, err := pool.Query(ctx, q, chainID, interval, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := []ChainRun{}
+	idx := map[int64]int{}
+	for rows.Next() {
+		var txid int64
+		var started time.Time
+		var rt RunTask
+		if err := rows.Scan(&txid, &started, &rt.TaskID, &rt.TaskName, &rt.Kind, &rt.ReturnCode,
+			&rt.IgnoreError, &rt.LastRun, &rt.Finished, &rt.DurationMs); err != nil {
+			return nil, err
+		}
+		i, ok := idx[txid]
+		if !ok {
+			out = append(out, ChainRun{Txid: txid, Started: started})
+			i = len(out) - 1
+			idx[txid] = i
+		}
+		run := &out[i]
+		run.Tasks = append(run.Tasks, rt)
+		if rt.Finished != nil && (run.Finished == nil || rt.Finished.After(*run.Finished)) {
+			run.Finished = rt.Finished
+		}
+	}
+	return out, rows.Err()
+}
+
+// Failure is a non-ignored failed task execution, for the alerting poller.
+type Failure struct {
+	ChainID    *int64
+	ChainName  *string
+	TaskName   *string
+	Txid       int64
+	ReturnCode *int
+	LastRun    time.Time
+}
+
+// FailuresSince returns non-ignored failed task executions newer than `since`,
+// oldest first so the alerter can advance its watermark deterministically.
+func FailuresSince(ctx context.Context, pool *pgxpool.Pool, schema string, since time.Time, limit int) ([]Failure, error) {
+	if limit <= 0 || limit > 500 {
+		limit = 200
+	}
+	q := `SELECT el.chain_id, c.chain_name, t.task_name, el.txid, el.returncode, el.last_run
+		FROM ` + tbl(schema, "execution_log") + ` el
+		LEFT JOIN ` + tbl(schema, "chain") + ` c ON c.chain_id = el.chain_id
+		LEFT JOIN ` + tbl(schema, "task") + ` t ON t.task_id = el.task_id
+		WHERE el.returncode <> 0 AND el.ignore_error = false AND el.last_run > $1
+		ORDER BY el.last_run ASC LIMIT $2`
+	rows, err := pool.Query(ctx, q, since, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Failure{}
+	for rows.Next() {
+		var f Failure
+		if err := rows.Scan(&f.ChainID, &f.ChainName, &f.TaskName, &f.Txid, &f.ReturnCode, &f.LastRun); err != nil {
+			return nil, err
+		}
+		out = append(out, f)
+	}
+	return out, rows.Err()
+}

@@ -10,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/cybertec-postgresql/pg_timetable-studio/internal/alerts"
 	"github.com/cybertec-postgresql/pg_timetable-studio/internal/api"
 	"github.com/cybertec-postgresql/pg_timetable-studio/internal/auth"
 	"github.com/cybertec-postgresql/pg_timetable-studio/internal/config"
@@ -71,6 +72,9 @@ func main() {
 			Clients: clients,
 			LLM:     llmClient,
 		}
+
+		// Background failure-alerting poller (watches each installation for new failures).
+		go alerts.New(store, clients).Run(ctx)
 	}
 
 	srv := &http.Server{

@@ -15,7 +15,7 @@ export const LANGS: { code: Lang; label: string }[] = [
 const dict: Record<Lang, Record<string, string>> = {
   en: {
     dashboard: "Dashboard", chains: "Chains", runs: "Runs", live: "Live", schedule: "Schedule",
-    search: "Search", installations: "Installations", users: "Users",
+    search: "Search", installations: "Installations", users: "Users", alerts: "Alerts",
     login: "Log in", logout: "Log out", email: "Email", password: "Password", language: "Language",
     liveChains: "Live chains", paused: "Paused", onDemand: "On-demand", runs24h: "Runs (24h)",
     failures24h: "Failures (24h)", workers: "Workers online",
@@ -45,7 +45,7 @@ const dict: Record<Lang, Record<string, string>> = {
   },
   es: {
     dashboard: "Panel", chains: "Cadenas", runs: "Ejecuciones", live: "En vivo", schedule: "Programación",
-    search: "Buscar", installations: "Instalaciones", users: "Usuarios",
+    search: "Buscar", installations: "Instalaciones", users: "Usuarios", alerts: "Alertas",
     login: "Iniciar sesión", logout: "Cerrar sesión", email: "Correo", password: "Contraseña", language: "Idioma",
     liveChains: "Cadenas activas", paused: "Pausadas", onDemand: "Bajo demanda", runs24h: "Ejecuciones (24 h)",
     failures24h: "Fallos (24 h)", workers: "Workers en línea",
@@ -75,7 +75,7 @@ const dict: Record<Lang, Record<string, string>> = {
   },
   de: {
     dashboard: "Übersicht", chains: "Ketten", runs: "Läufe", live: "Live", schedule: "Zeitplan",
-    search: "Suche", installations: "Installationen", users: "Benutzer",
+    search: "Suche", installations: "Installationen", users: "Benutzer", alerts: "Warnungen",
     login: "Anmelden", logout: "Abmelden", email: "E-Mail", password: "Passwort", language: "Sprache",
     liveChains: "Aktive Ketten", paused: "Pausiert", onDemand: "Auf Abruf", runs24h: "Läufe (24 h)",
     failures24h: "Fehler (24 h)", workers: "Worker online",
@@ -105,7 +105,7 @@ const dict: Record<Lang, Record<string, string>> = {
   },
   hi: {
     dashboard: "डैशबोर्ड", chains: "चेन", runs: "रन", live: "लाइव", schedule: "शेड्यूल",
-    search: "खोज", installations: "इंस्टॉलेशन", users: "उपयोगकर्ता",
+    search: "खोज", installations: "इंस्टॉलेशन", users: "उपयोगकर्ता", alerts: "अलर्ट",
     login: "लॉग इन", logout: "लॉग आउट", email: "ईमेल", password: "पासवर्ड", language: "भाषा",
     liveChains: "सक्रिय चेन", paused: "रुकी हुई", onDemand: "मांग पर", runs24h: "रन (24घं)",
     failures24h: "विफलताएँ (24घं)", workers: "ऑनलाइन वर्कर",
@@ -135,7 +135,7 @@ const dict: Record<Lang, Record<string, string>> = {
   },
   uk: {
     dashboard: "Панель", chains: "Ланцюги", runs: "Запуски", live: "Наживо", schedule: "Розклад",
-    search: "Пошук", installations: "Інсталяції", users: "Користувачі",
+    search: "Пошук", installations: "Інсталяції", users: "Користувачі", alerts: "Сповіщення",
     login: "Увійти", logout: "Вийти", email: "Ел. пошта", password: "Пароль", language: "Мова",
     liveChains: "Активні ланцюги", paused: "Призупинено", onDemand: "За запитом", runs24h: "Запуски (24 год)",
     failures24h: "Збої (24 год)", workers: "Воркери онлайн",

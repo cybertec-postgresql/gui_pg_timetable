@@ -1,5 +1,5 @@
 import type {
-  AuditRow, ChainDetail, ChainListItem, ChainSchedule, ChainSpec, Diagnosis, ExecBucket, FailingChain, Grant, Installation,
+  AlertChannel, AlertItem, AuditRow, ChainDetail, ChainListItem, ChainRun, ChainSchedule, ChainSpec, Diagnosis, ExecBucket, FailingChain, Grant, Installation,
   KindCount, Live, LogEntry, NewInstallation, NextRunsResult, Overview, Run, SavedSearch, User,
 } from "./types";
 
@@ -65,6 +65,8 @@ export const api = {
   nextRuns: (id: number, cid: number, n = 5) =>
     req<NextRunsResult>(`/api/installations/${id}/chains/${cid}/next-runs?n=${n}`),
   doctor: (id: number, cid: number) => req<Diagnosis>(`/api/installations/${id}/chains/${cid}/doctor`),
+  chainRuns: (id: number, cid: number, range = "7d", limit = 50) =>
+    req<{ runs: ChainRun[] }>(`/api/installations/${id}/chains/${cid}/runs?range=${range}&limit=${limit}`),
   exportChain: (id: number, cid: number) => req<ChainSpec>(`/api/installations/${id}/chains/${cid}/export`),
   exportChainSQL: (id: number, cid: number) => reqText(`/api/installations/${id}/chains/${cid}/export?format=sql`),
   schedule: (id: number, hours = 24) =>
@@ -112,6 +114,15 @@ export const api = {
     req<{ ok: boolean }>(`/api/installations/${id}/chains/${cid}`, { method: "PUT", headers: jsonHeaders, body: JSON.stringify(spec) }),
   deleteChain: (id: number, cid: number) =>
     req<void>(`/api/installations/${id}/chains/${cid}`, { method: "DELETE" }),
+
+  alerts: () => req<AlertItem[]>("/api/alerts"),
+  alertChannels: () => req<AlertChannel[]>("/api/alert-channels"),
+  createAlertChannel: (body: { name: string; kind: string; target: string }) =>
+    req<AlertChannel>("/api/alert-channels", { method: "POST", headers: jsonHeaders, body: JSON.stringify(body) }),
+  updateAlertChannel: (id: number, enabled: boolean) =>
+    req<{ ok: boolean }>(`/api/alert-channels/${id}`, { method: "PATCH", headers: jsonHeaders, body: JSON.stringify({ enabled }) }),
+  deleteAlertChannel: (id: number) => req<void>(`/api/alert-channels/${id}`, { method: "DELETE" }),
+  testAlertChannel: (id: number) => req<{ ok: boolean; error?: string }>(`/api/alert-channels/${id}/test`, { method: "POST" }),
 
   explainRun: (id: number, run: { chain_id: number | null; task_id: number | null; txid: number }) =>
     req<{ explanation: string; model: string }>(`/api/installations/${id}/ai/explain-run`, {

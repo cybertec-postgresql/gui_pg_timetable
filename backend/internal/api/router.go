@@ -56,6 +56,7 @@ func NewRouter(cfg config.Config, deps Deps) http.Handler {
 		mux.HandleFunc("GET /api/installations/{id}/chains/{cid}/next-runs", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleNextRuns(deps.Store, deps.Clients)))
 		mux.HandleFunc("GET /api/installations/{id}/chains/{cid}/doctor", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleDoctor(deps.Store, deps.Clients)))
 		mux.HandleFunc("GET /api/installations/{id}/chains/{cid}/export", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleChainExport(deps.Store, deps.Clients)))
+		mux.HandleFunc("GET /api/installations/{id}/chains/{cid}/runs", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleChainRuns(deps.Store, deps.Clients)))
 		mux.HandleFunc("GET /api/installations/{id}/runs", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleRuns(deps.Store, deps.Clients)))
 		mux.HandleFunc("GET /api/installations/{id}/logs", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleLogs(deps.Store, deps.Clients)))
 		mux.HandleFunc("GET /api/installations/{id}/live", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleLive(deps.Store, deps.Clients)))
@@ -98,6 +99,14 @@ func NewRouter(cfg config.Config, deps Deps) http.Handler {
 		// Cross-installation search (executions / logs) — viewer+.
 		mux.HandleFunc("GET /api/search/executions", requireRole(mgr, auth.RoleViewer, handleSearchExecutions(deps.Store, deps.Clients)))
 		mux.HandleFunc("GET /api/search/logs", requireRole(mgr, auth.RoleViewer, handleSearchLogs(deps.Store, deps.Clients)))
+
+		// Alerting (I-14): the failure feed is viewer+; channel management is admin.
+		mux.HandleFunc("GET /api/alerts", requireRole(mgr, auth.RoleViewer, handleAlertsList(deps.Store)))
+		mux.HandleFunc("GET /api/alert-channels", requireRole(mgr, auth.RoleAdmin, handleAlertChannelsList(deps.Store)))
+		mux.HandleFunc("POST /api/alert-channels", requireRole(mgr, auth.RoleAdmin, handleAlertChannelCreate(deps.Store)))
+		mux.HandleFunc("PATCH /api/alert-channels/{cid}", requireRole(mgr, auth.RoleAdmin, handleAlertChannelUpdate(deps.Store)))
+		mux.HandleFunc("DELETE /api/alert-channels/{cid}", requireRole(mgr, auth.RoleAdmin, handleAlertChannelDelete(deps.Store)))
+		mux.HandleFunc("POST /api/alert-channels/{cid}/test", requireRole(mgr, auth.RoleAdmin, handleAlertChannelTest(deps.Store)))
 	} else {
 		// No control DB: report 503 across the API. "GET /api/" is safe beside
 		// "GET /" (same method, more specific path); non-GET routes are enumerated.
@@ -119,6 +128,8 @@ func NewRouter(cfg config.Config, deps Deps) http.Handler {
 			"DELETE /api/installations/{id}/chains/{cid}",
 			"POST /api/users", "PATCH /api/users/{uid}", "POST /api/users/{uid}/logout",
 			"PUT /api/users/{uid}/grants/{instId}", "DELETE /api/users/{uid}/grants/{instId}",
+			"POST /api/alert-channels", "PATCH /api/alert-channels/{cid}",
+			"DELETE /api/alert-channels/{cid}", "POST /api/alert-channels/{cid}/test",
 			"POST /api/saved-searches", "DELETE /api/saved-searches/{sid}",
 		} {
 			mux.HandleFunc(p, unavailable)
