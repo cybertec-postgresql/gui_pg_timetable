@@ -63,7 +63,7 @@ Log in with `admin@example.com` / `changeme` (set via `PGTT_GUI_ADMIN_*`). `dock
 
 ### Run the published image
 
-Pre-built images are published to the GitHub Container Registry on every release:
+Pre-built, multi-architecture images (`linux/amd64` and `linux/arm64`) are published to the GitHub Container Registry — `:main` tracks the latest commit on `main`, and tagged releases also publish `:X.Y.Z` and `:latest`:
 
 ```bash
 docker run -p 8080:8080 \
@@ -71,7 +71,7 @@ docker run -p 8080:8080 \
   -e PGTT_GUI_SECRET="$(openssl rand -hex 32)" \
   -e PGTT_GUI_ADMIN_EMAIL=admin@example.com \
   -e PGTT_GUI_ADMIN_PASSWORD=change-me \
-  ghcr.io/cybertec-postgresql/gui_pg_timetable:latest
+  ghcr.io/cybertec-postgresql/gui_pg_timetable:main
 ```
 
 The **control database** (`PGTT_GUI_CONTROL_DSN`) is where Studio stores its own state — the registry of installations, users, sessions, and audit, in a `timetable_gui` schema. It can be any PostgreSQL; it does not have to be one that runs pg_timetable.
