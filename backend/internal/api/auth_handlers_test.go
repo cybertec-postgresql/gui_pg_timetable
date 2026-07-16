@@ -42,7 +42,7 @@ func TestRequireRole(t *testing.T) {
 }
 
 func TestMeUnauthenticated(t *testing.T) {
-	h := handleMe(stubProvider{err: auth.ErrUnauthenticated})
+	h := handleMe(stubProvider{err: auth.ErrUnauthenticated}, false)
 	rec := httptest.NewRecorder()
 	h(rec, httptest.NewRequest(http.MethodGet, "/api/me", nil))
 	if rec.Code != http.StatusUnauthorized {

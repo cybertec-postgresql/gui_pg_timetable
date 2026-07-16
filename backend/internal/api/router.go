@@ -67,8 +67,8 @@ func NewRouter(cfg config.Config, deps Deps) http.Handler {
 		mux.HandleFunc("GET /api/installations/{id}/audit", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleAudit(deps.Store)))
 		mux.HandleFunc("POST /api/installations/{id}/cron/validate", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleCronValidate(deps.Store, deps.Clients)))
 
-			// AI assistant (I-13): explain a failed execution — viewer+ (grant-aware).
-			mux.HandleFunc("POST /api/installations/{id}/ai/explain-run", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleExplainRun(deps.Store, deps.Clients, deps.LLM)))
+		// AI assistant (I-13): explain a failed execution — viewer+ (grant-aware).
+		mux.HandleFunc("POST /api/installations/{id}/ai/explain-run", requireInstRole(mgr, deps.Store, auth.RoleViewer, handleExplainRun(deps.Store, deps.Clients, deps.LLM)))
 
 		// Operations (I-6): run / stop / pause-resume — operator+ (grant-aware).
 		mux.HandleFunc("POST /api/installations/{id}/chains/{cid}/run", requireInstRole(mgr, deps.Store, auth.RoleOperator, handleChainRun(deps.Store, deps.Clients)))
