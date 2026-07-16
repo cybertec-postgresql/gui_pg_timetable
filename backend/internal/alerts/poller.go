@@ -9,7 +9,9 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
+	"syscall"
 	"time"
 
 	"github.com/cybertec-postgresql/pg_timetable-studio/internal/control"
@@ -30,7 +32,7 @@ func New(store *control.Store, clients *timetable.Clients) *Poller {
 	return &Poller{
 		store:    store,
 		clients:  clients,
-		hc:       &http.Client{Timeout: 10 * time.Second},
+		hc:       safeClient(10 * time.Second),
 		interval: 30 * time.Second,
 	}
 }
@@ -181,5 +183,34 @@ func deliver(ctx context.Context, hc *http.Client, ch control.AlertChannel, body
 func TestChannel(ctx context.Context, ch control.AlertChannel) error {
 	msg := "pg_timetable Studio — test notification ✅"
 	data := map[string]any{"message": msg, "test": true, "occurred_at": time.Now().UTC().Format(time.RFC3339)}
-	return deliver(ctx, &http.Client{Timeout: 10 * time.Second}, ch, payloadFor(ch, msg, data))
+	return deliver(ctx, safeClient(10*time.Second), ch, payloadFor(ch, msg, data))
+}
+
+// safeControl blocks outbound webhook connections to link-local addresses — in
+// particular the cloud metadata endpoint 169.254.169.254 — and to the
+// unspecified address. This is applied at dial time (so it can't be bypassed by
+// DNS rebinding) to stop an admin-configured webhook URL from being used to
+// reach cloud credentials. Loopback and private ranges stay reachable on
+// purpose: internal webhooks are a legitimate use case for a self-hosted tool.
+func safeControl(_, address string, _ syscall.RawConn) error {
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		return err
+	}
+	ip := net.ParseIP(host)
+	if ip == nil {
+		return fmt.Errorf("cannot resolve webhook host %q", host)
+	}
+	if ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsUnspecified() {
+		return fmt.Errorf("webhook target %s is not allowed", ip)
+	}
+	return nil
+}
+
+func safeClient(timeout time.Duration) *http.Client {
+	d := &net.Dialer{Timeout: 5 * time.Second, Control: safeControl}
+	return &http.Client{
+		Timeout:   timeout,
+		Transport: &http.Transport{DialContext: d.DialContext, TLSHandshakeTimeout: 5 * time.Second},
+	}
 }
