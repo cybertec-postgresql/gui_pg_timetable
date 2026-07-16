@@ -10,23 +10,44 @@
 
 It talks to pg_timetable's own `timetable` schema directly over SQL. Nothing proprietary, nothing hidden — point it at a database a worker has initialized and it just works.
 
+![pg_timetable Studio dashboard](docs/img/dashboard.png)
+
 ---
 
 ## Features
 
 - **Multi-installation registry** — register and switch between any number of installations (prod, staging, per-customer…). Target DSNs are encrypted at rest (AES-256-GCM); connections are validated before they're saved.
 - **Dashboard** — live chains, 24h runs/failures, success rate, workers online, an executions timeline, tasks-by-kind, and top failing chains.
-- **Chains** — searchable, paginated list; a pipeline visualization; a form-based **chain builder** (no `psql`) with typed parameter forms for the built-in tasks and live cron/`@every`/`@reboot` schedule validation against the target's own `timetable.cron` domain.
-- **Runs & logs** — filter executions by chain, status, time range, and full-text; per-step detail; worker log viewer.
+- **Chains** — searchable, paginated list; a pipeline visualization; a form-based **chain builder** (no `psql`) with typed parameter forms for the built-in tasks and live cron/`@every`/`@reboot` schedule validation against the target's own `timetable.cron` domain. SQL steps use a **CodeMirror editor** with PostgreSQL syntax highlighting and live, in-browser syntax checking (the real `libpg_query` grammar compiled to WebAssembly).
+- **Run history & flow graph** — per chain, a timeline of recent runs plus a flow graph of the whole chain: runs flow down the success spine and divert to a stopped / `on_error` lane at each failing step, annotated with how often each path succeeded vs failed. Click any run to trace the exact path it took.
+- **Failure alerting** — a background poller records every chain failure to an in-app feed and can push new failures to **webhook** or **Slack** channels.
+- **Runs & logs** — filter executions by chain, status, time range, and full-text; per-step detail; a click-to-expand command viewer; worker log viewer.
 - **Live** — see what each worker is doing right now: running chains, recent executions (filterable + capped so a busy worker never overloads the browser), and recent worker logs.
 - **Operate** — run / stop / pause-resume chains, RBAC-gated and audited.
 - **Search** — unified search across executions, worker logs, and the GUI audit, across all installations, with CSV export and saved searches.
 - **Diagnose** — a "why didn't it run / why did it fail?" doctor.
 - **AI assistant** (optional) — explain a failed run in plain language, grounded in pg_timetable's model. Works against any **OpenAI-compatible** chat-completions endpoint (e.g. a self-hosted model); disabled and hidden when no key is configured. See [AI assistant](#ai-assistant-optional).
 - **Auth & RBAC** — local users with Viewer / Operator / Admin roles, plus per-installation grants that elevate a user on specific installations. Server-side sessions; login throttling.
-- **Polish** — light / dark / auto theme, and a UI translated into English, Spanish, German, and Hindi.
+- **Polish** — light / dark / auto theme, and a UI translated into English, Spanish, German, Hindi, and Ukrainian.
 
-> _Screenshots welcome — add them under `docs/img/` and link them here._
+## Screenshots
+
+**Chain run-history flow graph** — every run over time, and the whole chain rendered as a graph: how many runs flowed down each path, and where they failed.
+
+![Chain run-history flow graph](docs/img/run-history.png)
+
+**Chain builder with a PostgreSQL editor** — syntax highlighting and live validation against the real `libpg_query` grammar, right in the browser.
+
+![Chain builder with SQL editor](docs/img/chain-builder.png)
+
+**Failure alerting** — a feed of every chain failure across installations, plus optional webhook / Slack delivery.
+
+![Failure alerting](docs/img/alerts.png)
+
+**Runs** and **live worker** activity, filterable and drill-downable.
+
+![Runs](docs/img/runs.png)
+![Live workers](docs/img/live.png)
 
 ---
 
