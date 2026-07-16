@@ -20,7 +20,7 @@ import (
 
 // Config is the gateway connection configuration.
 type Config struct {
-	BaseURL string // e.g. https://minimax-m3-vibe.prod.ai.cybertec.at/v1
+	BaseURL string // e.g. https://your-gateway.example.com/v1
 	Model   string // e.g. minimax-m3
 	Key     string // bearer token; empty disables the client
 }

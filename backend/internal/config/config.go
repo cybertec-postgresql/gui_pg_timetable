@@ -19,9 +19,9 @@ type Config struct {
 	AdminEmail    string // optional: seed an initial admin on first run
 	AdminPassword string // optional: password for the seeded initial admin
 
-	// AI assistant — an OpenAI-compatible chat-completions gateway. When LLMKey
-	// is empty the AI features are disabled and hidden in the UI.
-	LLMBaseURL string // e.g. https://minimax-m3-vibe.prod.ai.cybertec.at/v1
+	// AI assistant — an optional OpenAI-compatible chat-completions gateway.
+	// Leave the base URL or key unset to keep the AI features disabled and hidden.
+	LLMBaseURL string // e.g. https://your-gateway.example.com/v1 (OpenAI-compatible)
 	LLMModel   string // e.g. minimax-m3
 	LLMKey     string // bearer token
 }
@@ -38,7 +38,7 @@ func Load() Config {
 		AdminEmail:    os.Getenv("PGTT_GUI_ADMIN_EMAIL"),
 		AdminPassword: os.Getenv("PGTT_GUI_ADMIN_PASSWORD"),
 
-		LLMBaseURL: envOr("PGTT_GUI_LLM_BASE_URL", "https://minimax-m3-vibe.prod.ai.cybertec.at/v1"),
+		LLMBaseURL: os.Getenv("PGTT_GUI_LLM_BASE_URL"),
 		LLMModel:   envOr("PGTT_GUI_LLM_MODEL", "minimax-m3"),
 		LLMKey:     envOr("PGTT_GUI_LLM_KEY", os.Getenv("CYBERTEC_LLM_KEY")),
 	}
