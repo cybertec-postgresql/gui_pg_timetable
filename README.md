@@ -118,10 +118,12 @@ Requires **Go 1.26+**, **Node 20+**, and Docker (for the test/dev harness).
 
 ```bash
 make dev-up                              # Postgres + worker + seeded chains (host port 5499)
-cp .env.example .env                     # review PGTT_GUI_CONTROL_DSN and PGTT_GUI_SECRET
+cp .env.example .env                     # set PGTT_GUI_SECRET; uncomment PGTT_GUI_ADMIN_* to seed a login
 cd frontend && npm install && npm run build && cd ..   # build + embed the UI
-make run                                 # serves http://localhost:8080
+make run                                 # loads .env, serves http://localhost:8080
 ```
+
+`make run` reads `.env`. To get a first login, uncomment `PGTT_GUI_ADMIN_EMAIL` / `PGTT_GUI_ADMIN_PASSWORD` in it (seeded on startup while no users exist), or create the first admin via `POST /api/auth/setup`.
 
 For a live-reloading frontend during development: `cd frontend && npm run dev` (Vite on `:5173`, proxies the API to `:8080`).
 

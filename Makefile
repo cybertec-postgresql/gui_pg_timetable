@@ -10,7 +10,7 @@ build:
 	cd backend && go build -o bin/pgtt_gui ./cmd/server
 
 run: build
-	./$(BIN)
+	set -a; [ -f .env ] && . ./.env; set +a; ./$(BIN)
 
 fmt:
 	cd backend && gofmt -w .
